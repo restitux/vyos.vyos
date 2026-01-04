@@ -25,7 +25,6 @@
 The arg spec for the vyos_firewall_global module
 """
 
-
 from __future__ import absolute_import, division, print_function
 
 
@@ -99,6 +98,25 @@ class Firewall_globalArgs(object):  # pylint: disable=R0903
                                 "members": {
                                     "elements": "dict",
                                     "options": {"port": {"type": "str"}},
+                                    "type": "list",
+                                },
+                                "name": {
+                                    "required": True,
+                                    "type": "str",
+                                },
+                            },
+                            "type": "list",
+                        },
+                        "interface_group": {
+                            "elements": "dict",
+                            "options": {
+                                "description": {"type": "str"},
+                                "members": {
+                                    "elements": "dict",
+                                    "options": {
+                                        "interface": {"type": "str"},
+                                        "include": {"type": "str"},
+                                    },
                                     "type": "list",
                                 },
                                 "name": {

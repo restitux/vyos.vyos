@@ -10,6 +10,7 @@ is compared to the provided configuration (as dict) and the command set
 necessary to bring the current configuration to it's desired end-state is
 created
 """
+
 from __future__ import absolute_import, division, print_function
 
 
@@ -25,7 +26,9 @@ from ansible_collections.ansible.netcommon.plugins.module_utils.network.common.u
     to_list,
 )
 
-from ansible_collections.vyos.vyos.plugins.module_utils.network.vyos.facts.facts import Facts
+from ansible_collections.vyos.vyos.plugins.module_utils.network.vyos.facts.facts import (
+    Facts,
+)
 from ansible_collections.vyos.vyos.plugins.module_utils.network.vyos.utils.utils import (
     in_target_not_none,
     list_diff_want_only,
@@ -62,7 +65,9 @@ class Firewall_global(ConfigBase):
             self.gather_network_resources,
             data=data,
         )
-        firewall_global_facts = facts["ansible_network_resources"].get("firewall_global")
+        firewall_global_facts = facts["ansible_network_resources"].get(
+            "firewall_global"
+        )
         if not firewall_global_facts:
             return []
         return firewall_global_facts
@@ -155,7 +160,9 @@ class Firewall_global(ConfigBase):
         commands = []
         if self.state in ("merged", "replaced", "rendered") and not w:
             self._module.fail_json(
-                msg="value of config parameter must not be empty for state {0}".format(self.state),
+                msg="value of config parameter must not be empty for state {0}".format(
+                    self.state
+                ),
             )
         if self.state == "deleted":
             commands.extend(self._state_deleted(want=None, have=h))
@@ -265,17 +272,27 @@ class Firewall_global(ConfigBase):
             for key, val in w_fg.items():
                 if opr and key in l_set and not (h and self._is_w_same(w_fg, h, key)):
                     commands.append(
-                        self._form_attr_cmd(attr=key, val=self._bool_to_str(val), opr=opr),
+                        self._form_attr_cmd(
+                            attr=key, val=self._bool_to_str(val), opr=opr
+                        ),
                     )
                 elif not opr:
                     if key and self._is_del(l_set, h):
                         commands.append(
-                            self._form_attr_cmd(attr=key, key=self._bool_to_str(val), opr=opr),
+                            self._form_attr_cmd(
+                                attr=key, key=self._bool_to_str(val), opr=opr
+                            ),
                         )
                         continue
-                    if key in l_set and not self._in_target(h, key) and not self._is_del(l_set, h):
+                    if (
+                        key in l_set
+                        and not self._in_target(h, key)
+                        and not self._is_del(l_set, h)
+                    ):
                         commands.append(
-                            self._form_attr_cmd(attr=key, val=self._bool_to_str(val), opr=opr),
+                            self._form_attr_cmd(
+                                attr=key, val=self._bool_to_str(val), opr=opr
+                            ),
                         )
                 else:
                     commands.extend(self._render_attr_config(w_fg, h, key, opr))
@@ -309,7 +326,9 @@ class Firewall_global(ConfigBase):
                     and not (h_ping and self._is_w_same(w[attr], h_ping, item))
                 ):
                     commands.append(
-                        self._form_attr_cmd(attr=item, val=self._bool_to_str(value), opr=opr),
+                        self._form_attr_cmd(
+                            attr=item, val=self._bool_to_str(value), opr=opr
+                        ),
                     )
                 elif (
                     not opr
@@ -336,9 +355,18 @@ class Firewall_global(ConfigBase):
             if h:
                 h_grp = h.get("group") or {}
             if w:
-                commands.extend(self._render_grp_mem("port_group", w["group"], h_grp, opr))
-                commands.extend(self._render_grp_mem("address_group", w["group"], h_grp, opr))
-                commands.extend(self._render_grp_mem("network_group", w["group"], h_grp, opr))
+                commands.extend(
+                    self._render_grp_mem("port_group", w["group"], h_grp, opr)
+                )
+                commands.extend(
+                    self._render_grp_mem("address_group", w["group"], h_grp, opr)
+                )
+                commands.extend(
+                    self._render_grp_mem("network_group", w["group"], h_grp, opr)
+                )
+                commands.extend(
+                    self._render_grp_mem("interface_group", w["group"], h_grp, opr)
+                )
         return commands
 
     def _render_grp_mem(self, attr, w, h, opr):
@@ -363,12 +391,18 @@ class Firewall_global(ConfigBase):
             for want in w_grp:
                 h = self.search_attrib_in_have(h_grp, want, "name")
                 if "afi" in want and want["afi"] == "ipv6":
-                    cmd = self._compute_command(key="group", attr="ipv6-" + attr, opr=opr)
+                    cmd = self._compute_command(
+                        key="group", attr="ipv6-" + attr, opr=opr
+                    )
                 else:
                     cmd = self._compute_command(key="group", attr=attr, opr=opr)
                 for key, val in want.items():
                     if val:
-                        if opr and key in l_set and not (h and self._is_w_same(want, h, key)):
+                        if (
+                            opr
+                            and key in l_set
+                            and not (h and self._is_w_same(want, h, key))
+                        ):
                             if key == "name":
                                 commands.append(cmd + " " + str(val))
                             else:
@@ -384,13 +418,17 @@ class Firewall_global(ConfigBase):
                                 )
                         elif not opr and key in l_set:
                             if key == "name" and self._is_grp_del(h, want, key):
-                                if len(commands) > 0 and commands[-1] == cmd + " " + want["name"] + " " + self._grp_type(
+                                if len(commands) > 0 and commands[
+                                    -1
+                                ] == cmd + " " + want["name"] + " " + self._grp_type(
                                     attr,
                                 ):
                                     commands.pop()
                                 commands.append(cmd + " " + want["name"])
                                 continue
-                            if not (h and in_target_not_none(h, key)) and not self._is_grp_del(
+                            if not (
+                                h and in_target_not_none(h, key)
+                            ) and not self._is_grp_del(
                                 h,
                                 want,
                                 "name",
@@ -465,7 +503,12 @@ class Firewall_global(ConfigBase):
         This function returns the member type
         based on the type of group.
         """
-        return "port" if group == "port_group" else "address"
+        if group == "port_group":
+            return "port"
+        elif group == "interface_group":
+            return "interface"
+        else:
+            return "address"
 
     def _render_state_policy(self, attr, w, h, opr):
         """
@@ -495,7 +538,11 @@ class Firewall_global(ConfigBase):
                     h = self.search_attrib_in_have(have, w, "connection_type")
                     for key, val in w.items():
                         if val and key != "connection_type":
-                            if opr and key in l_set and not (h and self._is_w_same(w, h, key)):
+                            if (
+                                opr
+                                and key in l_set
+                                and not (h and self._is_w_same(w, h, key))
+                            ):
                                 if key == "log" and LooseVersion(
                                     get_os_version(self._module),
                                 ) >= LooseVersion("1.4"):
@@ -530,7 +577,11 @@ class Firewall_global(ConfigBase):
                                     # delete if not being replaced and value currently exists
                                     commands.append(
                                         self._form_attr_cmd(
-                                            attr=attr + " " + w["connection_type"] + " " + key,
+                                            attr=attr
+                                            + " "
+                                            + w["connection_type"]
+                                            + " "
+                                            + key,
                                             val=self._bool_to_str(val),
                                             opr=opr,
                                         ),
@@ -568,7 +619,11 @@ class Firewall_global(ConfigBase):
                     afi = None
                 for key, val in w.items():
                     if val is not None and key != "afi":
-                        if opr and key in l_set and not (h and self._is_w_same(w, h, key)):
+                        if (
+                            opr
+                            and key in l_set
+                            and not (h and self._is_w_same(w, h, key))
+                        ):
                             commands.append(
                                 self._form_attr_cmd(
                                     attr=key,
@@ -588,7 +643,9 @@ class Firewall_global(ConfigBase):
                                     ),
                                 )
                                 continue
-                            if not (h and self._in_target(h, key)) and not self._is_del(l_set, h):
+                            if not (h and self._in_target(h, key)) and not self._is_del(
+                                l_set, h
+                            ):
                                 commands.append(
                                     self._form_attr_cmd(
                                         attr=key,
@@ -625,7 +682,11 @@ class Firewall_global(ConfigBase):
             if h and attr in h.keys():
                 h_red = h.get(attr) or {}
             for item, value in w[attr].items():
-                if opr and item in l_set and not (h_red and self._is_w_same(w[attr], h_red, item)):
+                if (
+                    opr
+                    and item in l_set
+                    and not (h_red and self._is_w_same(w[attr], h_red, item))
+                ):
                     commands.append(
                         self._form_attr_cmd(
                             attr=item,
@@ -699,7 +760,9 @@ class Firewall_global(ConfigBase):
         if attr:
             cmd += attr.replace("_", "-")
         if val and opr:
-            if key == "state_policy" and LooseVersion(get_os_version(self._module)) >= LooseVersion(
+            if key == "state_policy" and LooseVersion(
+                get_os_version(self._module)
+            ) >= LooseVersion(
                 "1.4",
             ):
                 cmd += ""
@@ -713,7 +776,13 @@ class Firewall_global(ConfigBase):
         :param val: bool value.
         :return: enable/disable.
         """
-        return "enable" if str(val) == "True" else "disable" if str(val) == "False" else val
+        return (
+            "enable"
+            if str(val) == "True"
+            else "disable"
+            if str(val) == "False"
+            else val
+        )
 
     def _grp_type(self, val):
         """
@@ -722,7 +791,11 @@ class Firewall_global(ConfigBase):
         :return: member type.
         """
         return (
-            "address" if val == "address_group" else "network" if val == "network_group" else "port"
+            "address"
+            if val == "address_group"
+            else "network"
+            if val == "network_group"
+            else "port"
         )
 
     def _is_w_same(self, w, h, key):
@@ -754,7 +827,9 @@ class Firewall_global(ConfigBase):
         :param key: group name.
         :return: True/False.
         """
-        return True if h and key in h and (not w or key not in w or not w[key]) else False
+        return (
+            True if h and key in h and (not w or key not in w or not w[key]) else False
+        )
 
     def _is_root_del(self, w, h, key):
         """
@@ -765,7 +840,9 @@ class Firewall_global(ConfigBase):
         :param key: attribute name.
         :return: True/False.
         """
-        return True if h and key in h and (not w or key not in w or not w[key]) else False
+        return (
+            True if h and key in h and (not w or key not in w or not w[key]) else False
+        )
 
     def _is_del(self, b_set, h, key="number"):
         """

@@ -9,6 +9,7 @@ It is in this file the configuration is collected from the device
 for a given resource, parsed, and the facts tree is populated
 based on the configuration.
 """
+
 from __future__ import absolute_import, division, print_function
 
 
@@ -17,7 +18,9 @@ __metaclass__ = type
 from copy import deepcopy
 from re import M, findall, search
 
-from ansible_collections.ansible.netcommon.plugins.module_utils.network.common import utils
+from ansible_collections.ansible.netcommon.plugins.module_utils.network.common import (
+    utils,
+)
 
 from ansible_collections.vyos.vyos.plugins.module_utils.network.vyos.argspec.firewall_global.firewall_global import (
     Firewall_globalArgs,
@@ -174,7 +177,9 @@ class Firewall_globalFacts(object):
         :return: generated rule list configuration.
         """
         sp_lst = []
-        policies = findall(r"^set firewall (?:global-options )?state-policy (\S+)", conf, M)
+        policies = findall(
+            r"^set firewall (?:global-options )?state-policy (\S+)", conf, M
+        )
         policies = list(set(policies))  # remove redundancies
         if policies:
             rules_lst = []
@@ -216,6 +221,9 @@ class Firewall_globalFacts(object):
             conf,
             "network-group",
         ) + self.parse_group_lst(conf, "ipv6-network-group")
+        cfg_dict["interface_group"] = self.parse_group_lst(
+            conf, "interface-group", False
+        )
         return cfg_dict
 
     def parse_group_lst(self, conf, type, include_afi=True):

@@ -47,12 +47,16 @@ class TestVyosFirewallGlobalModule(TestVyosModule):
         self.mock_get_resource_connection_config = patch(
             "ansible_collections.ansible.netcommon.plugins.module_utils.network.common.cfg.base.get_resource_connection",
         )
-        self.get_resource_connection_config = self.mock_get_resource_connection_config.start()
+        self.get_resource_connection_config = (
+            self.mock_get_resource_connection_config.start()
+        )
 
         self.mock_get_resource_connection_facts = patch(
             "ansible_collections.ansible.netcommon.plugins.module_utils.network.common.facts.facts.get_resource_connection",
         )
-        self.get_resource_connection_facts = self.mock_get_resource_connection_facts.start()
+        self.get_resource_connection_facts = (
+            self.mock_get_resource_connection_facts.start()
+        )
 
         self.mock_execute_show_command = patch(
             "ansible_collections.vyos.vyos.plugins.module_utils.network.vyos.facts.firewall_global.firewall_global.Firewall_globalFacts.get_device_data",
@@ -158,6 +162,18 @@ class TestVyosFirewallGlobalModule(TestVyosModule):
                                 members=[dict(port="23")],
                             ),
                         ],
+                        interface_group=[
+                            dict(
+                                name="WAN",
+                                description="This group has the wan interfaces.",
+                                members=[dict(interface="eth0")],
+                            ),
+                            dict(
+                                name="ALL",
+                                description="This group has all interfaces.",
+                                members=[dict(include="WAN"), dict(interface="eth1")],
+                            ),
+                        ],
                     ),
                 ),
                 state="merged",
@@ -246,6 +262,13 @@ class TestVyosFirewallGlobalModule(TestVyosModule):
                                 members=[dict(port="22")],
                             ),
                         ],
+                        interface_group=[
+                            dict(
+                                name="ALL",
+                                description="This group has all interfaces.",
+                                members=[dict(interface="eth1")],
+                            ),
+                        ],
                     ),
                 ),
                 state="merged",
@@ -304,6 +327,13 @@ class TestVyosFirewallGlobalModule(TestVyosModule):
                                 name="SSH",
                                 description="This group has the ssh ports",
                                 members=[dict(port="2222")],
+                            ),
+                        ],
+                        interface_group=[
+                            dict(
+                                name="ALL",
+                                description="This group has all interfaces.",
+                                members=[dict(interface="eth2")],
                             ),
                         ],
                     ),
@@ -378,6 +408,13 @@ class TestVyosFirewallGlobalModule(TestVyosModule):
                                 members=[dict(port="2222")],
                             ),
                         ],
+                        interface_group=[
+                            dict(
+                                name="ALL",
+                                description="This group has all interfaces.",
+                                members=[dict(interface="eth2")],
+                            ),
+                        ],
                     ),
                 ),
                 state="replaced",
@@ -425,8 +462,8 @@ class TestVyosFirewallGlobalModule(TestVyosModule):
                                 name="DELETE-HOSTS",
                                 description="The (single) last address from this group will be deleted in the tests",
                                 members=[
-                                    dict(address='1.2.3.4'),
-                                ]
+                                    dict(address="1.2.3.4"),
+                                ],
                             ),
                             dict(
                                 afi="ipv6",
@@ -457,6 +494,13 @@ class TestVyosFirewallGlobalModule(TestVyosModule):
                                 name="SSH",
                                 description="This group has the ssh ports",
                                 members=[dict(port="22")],
+                            ),
+                        ],
+                        interface_group=[
+                            dict(
+                                name="ALL",
+                                description="This group has all interfaces.",
+                                members=[dict(interface="eth2")],
                             ),
                         ],
                     ),

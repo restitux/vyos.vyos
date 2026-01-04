@@ -224,6 +224,37 @@ options:
                     description:
                     - Specified port.
                     type: str
+          interface_group:
+            description:
+            - Defines a group of interfaces for referencing in firewall rules.
+            type: list
+            elements: dict
+            suboptions:
+              name:
+                description:
+                - Name of the firewall interface group.
+                type: str
+                required: true
+              description:
+                description:
+                - Allows you to specify a brief description for the interface group.
+                type: str
+              members:
+                description:
+                - Interface or group member.
+                type: list
+                elements: dict
+                suboptions:
+                  interface:
+                    description:
+                    - Specified interface.
+                    type: str
+                  include:
+                    description:
+                    - Specified group.
+                    type: str
+
+
       log_martians:
         description:
         - Specifies whether or not to record packets with invalid addresses in the
